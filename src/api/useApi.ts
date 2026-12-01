@@ -8,11 +8,19 @@ export type ApiState<dataT> =
 
 export function useApi<dataT, paramsT>(
   callApi: (params: paramsT) => Promise<{ data: dataT; statusCode: number }>,
-  initialParams: paramsT,
+  watchedParams: paramsT,
 ) {
   const [state, setState] = useState<ApiState<dataT>>({ status: 'loading' });
   const [refetchCount, setRefetchCount] = useState<number>(0);
-  const [params, setParams] = useState<paramsT>(initialParams);
+  const [params, setParams] = useState<paramsT>(watchedParams);
+
+  const watchedParamsKey = JSON.stringify(watchedParams);
+  const [previousWatchedParamsKey, setPreviousWatchedParamsKey] = useState(watchedParamsKey);
+  if (watchedParamsKey !== previousWatchedParamsKey) {
+    setPreviousWatchedParamsKey(watchedParamsKey);
+    setParams(watchedParams);
+    setState({ status: 'loading' });
+  }
 
   function refetch(params?: paramsT) {
     if (params) {

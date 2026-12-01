@@ -7,19 +7,60 @@ import { HeaderSlot } from 'src/components/Header/HeaderSlot';
 import { splitTextAccordingToNewLine } from 'src/utils/splitTextAccordingToNewLine';
 import { heights } from 'src/theme/layout';
 import { wordings } from 'src/wordings';
-import { AnonymizedDocumentTextDataFetcher } from 'src/pages/AnonymizedDocumentTextDataFetcher';
-
-export { AnonymizedDocument };
+import { apiCaller, useApi } from 'src/api';
+import { ErrorState } from 'src/components/ErrorState';
+import { LoadingState } from 'src/components/LoadingState';
 
 const LINE_MIN_HEIGHT = 10;
 const TEXT_CONTENT_WIDTH = '900px';
 
-function AnonymizedDocument() {
+export function AnonymizedDocument() {
   const { documentId = '' } = useParams<'documentId'>();
+  const navigate = useNavigate();
   const theme = useCustomTheme();
   const styles = buildStyles(theme);
+  const anonymizedDocumentTextInfo = useApi(
+    (params: { documentId: string }) => apiCaller.get('anonymizedDocumentText', params),
+    { documentId },
+  );
 
-  const navigate = useNavigate();
+  function renderContent() {
+    switch (anonymizedDocumentTextInfo.status) {
+      case 'loading':
+        return <LoadingState />;
+      case 'error':
+        return <ErrorState route="anonymizedDocumentText" errorCode={anonymizedDocumentTextInfo.statusCode} />;
+    }
+
+    const anonymizedDocumentText = anonymizedDocumentTextInfo.data;
+    const splittedTextByLine = splitTextAccordingToNewLine(anonymizedDocumentText);
+
+    return (
+      <div style={styles.container}>
+        <div style={styles.documentHeaderContainer}></div>
+        <div style={styles.documentContainer}>
+          <div style={styles.documentTextContainer}>
+            <table style={styles.documentTextTable}>
+              {splittedTextByLine.map((line, lineIndex) => (
+                <tr key={`${lineIndex + 1}-${line}`}>
+                  <td style={styles.lineCell}>
+                    <Text variant="body2">{line}</Text>
+                  </td>
+                </tr>
+              ))}
+            </table>
+          </div>
+        </div>
+        <div style={styles.documentFooterContainer}>
+          <ButtonWithIcon
+            iconName="copy"
+            onClick={() => copyToClipboard(anonymizedDocumentText)}
+            text={wordings.shared.copyToClipboard}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -30,37 +71,7 @@ function AnonymizedDocument() {
           </IconButton>
         </Tooltip>
       </HeaderSlot>
-      <AnonymizedDocumentTextDataFetcher documentId={documentId}>
-        {({ anonymizedDocumentText }) => {
-          const splittedTextByLine = splitTextAccordingToNewLine(anonymizedDocumentText);
-
-          return (
-            <div style={styles.container}>
-              <div style={styles.documentHeaderContainer}></div>
-              <div style={styles.documentContainer}>
-                <div style={styles.documentTextContainer}>
-                  <table style={styles.documentTextTable}>
-                    {splittedTextByLine.map((line, lineIndex) => (
-                      <tr key={`${lineIndex + 1}-${line}`}>
-                        <td style={styles.lineCell}>
-                          <Text variant="body2">{line}</Text>
-                        </td>
-                      </tr>
-                    ))}
-                  </table>
-                </div>
-              </div>
-              <div style={styles.documentFooterContainer}>
-                <ButtonWithIcon
-                  iconName="copy"
-                  onClick={() => copyToClipboard(anonymizedDocumentText)}
-                  text={wordings.shared.copyToClipboard}
-                />
-              </div>
-            </div>
-          );
-        }}
-      </AnonymizedDocumentTextDataFetcher>
+      {renderContent()}
     </>
   );
 }

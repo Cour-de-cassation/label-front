@@ -22,17 +22,14 @@ import { computeFilteredSettings } from 'src/utils/settings/computeFilteredSetti
 
 export function DocumentInspector() {
   const { documentId = '' } = useParams<'documentId'>();
-
-  return <DocumentInspectorContent key={documentId} documentId={documentId} />;
-}
-
-function DocumentInspectorContent({ documentId }: { documentId: string }) {
   const navigate = useNavigate();
   const { displayAlert } = useAlert();
   const { user } = useCtxUser();
   const settingsInfo = useApi(fetchSettings, {});
-  const documentInfo = useApi(() => apiCaller.get('document', { documentId }), {});
-  const annotationsInfo = useApi(() => apiCaller.get('annotations', { documentId }), {});
+  const documentInfo = useApi((params: { documentId: string }) => apiCaller.get('document', params), { documentId });
+  const annotationsInfo = useApi((params: { documentId: string }) => apiCaller.get('annotations', params), {
+    documentId,
+  });
 
   useEffect(() => {
     const userRole = user?.role;

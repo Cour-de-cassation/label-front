@@ -16,23 +16,24 @@ export function AnonymizedDocument() {
     { documentId },
   );
 
+  if (anonymizedDocumentTextInfo.status === 'loading') {
+    return <LoadingState />;
+  }
+  if (anonymizedDocumentTextInfo.status === 'error') {
+    return <ErrorState route="anonymizedDocumentText" errorCode={anonymizedDocumentTextInfo.statusCode} />;
+  }
+
   return (
     <>
       <HeaderSlot>
         <HeaderBackButton />
       </HeaderSlot>
-      {anonymizedDocumentTextInfo.status === 'loading' && <LoadingState />}
-      {anonymizedDocumentTextInfo.status === 'error' && (
-        <ErrorState route="anonymizedDocumentText" errorCode={anonymizedDocumentTextInfo.statusCode} />
-      )}
-      {anonymizedDocumentTextInfo.status === 'success' && (
-        <Stack sx={{ flex: 1, minHeight: 0, alignItems: 'center' }}>
-          <AnonymizedDocumentText text={anonymizedDocumentTextInfo.data} />
-          <Stack direction="row" sx={{ alignSelf: 'stretch', justifyContent: 'flex-end', p: 2 }}>
-            <AnonymizedDocumentCopyButton text={anonymizedDocumentTextInfo.data} />
-          </Stack>
+      <Stack sx={{ flex: 1, minHeight: 0, alignItems: 'center' }}>
+        <AnonymizedDocumentText text={anonymizedDocumentTextInfo.data} />
+        <Stack direction="row" sx={{ alignSelf: 'stretch', justifyContent: 'flex-end', p: 2 }}>
+          <AnonymizedDocumentCopyButton text={anonymizedDocumentTextInfo.data} />
         </Stack>
-      )}
+      </Stack>
     </>
   );
 }

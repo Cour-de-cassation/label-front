@@ -1,13 +1,13 @@
 import React, { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { IconButton, Tooltip, Typography } from '@mui/material';
-import { ChevronLeftRounded } from '@mui/icons-material';
+import { Typography } from '@mui/material';
 import { annotationsDiffType } from 'src/types/annotation';
 import { documentType } from 'src/types/document';
 import { apiCaller, useApi } from 'src/api';
 import { ErrorState } from 'src/components/ErrorState';
 import { LoadingState } from 'src/components/LoadingState';
 import { HeaderSlot } from 'src/components/Header/HeaderSlot';
+import { HeaderBackButton } from 'src/components/Header/HeaderBackButton';
 import {
   AnnotatorStateHandlerContextProvider,
   buildAnnotationsCommitter,
@@ -92,11 +92,7 @@ export function DocumentInspector() {
       }}
     >
       <HeaderSlot>
-        <Tooltip arrow title={wordings.shared.back}>
-          <IconButton color="neutral" onClick={() => navigate(-1)}>
-            <ChevronLeftRounded />
-          </IconButton>
-        </Tooltip>
+        <HeaderBackButton />
         <Typography>{document.title}</Typography>
       </HeaderSlot>
       <DocumentAnnotator onStopAnnotatingDocument={buildOnStopAnnotatingDocument(document)} />

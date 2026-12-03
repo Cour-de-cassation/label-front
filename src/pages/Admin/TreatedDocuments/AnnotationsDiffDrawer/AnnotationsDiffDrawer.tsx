@@ -1,22 +1,24 @@
-import { useCustomTheme, Drawer } from 'src/pelta-design-system';
+import { Drawer, useCustomTheme } from 'src/pelta-design-system';
 import React from 'react';
 import format from 'string-template';
 import { documentType } from 'src/types/document';
 import { wordings } from '../../../../wordings';
-import { SettingsDataFetcher } from '../../../SettingsDataFetcher';
+import { apiCaller, useApi } from 'src/api';
+import { ErrorState } from 'src/components/ErrorState';
+import { LoadingState } from 'src/components/LoadingState';
+import { fetchSettings } from 'src/utils/settings/fetchSettings';
 import { AnnotationsDiffDetails } from './AnnotationsDiffDetails';
-import { AnnotationsDiffDetailsDataFetcher } from './AnnotationsDiffDetailsDataFetcher';
 
-export { AnnotationsDiffDrawer };
-export type { annotationDiffDocumentInfoType };
-
-type annotationDiffDocumentInfoType = {
+export type annotationDiffDocumentInfoType = {
   _id: string;
   documentNumber: documentType['documentNumber'];
   userName: string;
 };
 
-function AnnotationsDiffDrawer(props: { close: () => void; documentInfo: annotationDiffDocumentInfoType | undefined }) {
+export function AnnotationsDiffDrawer(props: {
+  close: () => void;
+  documentInfo: annotationDiffDocumentInfoType | undefined;
+}) {
   const theme = useCustomTheme();
   const styles = buildStyles();
 
@@ -35,17 +37,7 @@ function AnnotationsDiffDrawer(props: { close: () => void; documentInfo: annotat
       isOpen={!!props.documentInfo}
     >
       <div style={styles.drawer}>
-        {!!props.documentInfo ? (
-          <AnnotationsDiffDetailsDataFetcher documentId={props.documentInfo._id}>
-            {({ annotationsDiffDetails }) => (
-              <SettingsDataFetcher>
-                {({ settings }) => (
-                  <AnnotationsDiffDetails annotationsDiffDetails={annotationsDiffDetails} settings={settings} />
-                )}
-              </SettingsDataFetcher>
-            )}
-          </AnnotationsDiffDetailsDataFetcher>
-        ) : undefined}
+        {!!props.documentInfo ? <AnnotationsDiffDrawerContent documentId={props.documentInfo._id} /> : undefined}
       </div>
     </Drawer>
   );
@@ -62,4 +54,26 @@ function AnnotationsDiffDrawer(props: { close: () => void; documentInfo: annotat
       },
     } as const;
   }
+}
+
+function AnnotationsDiffDrawerContent({ documentId }: { documentId: string }) {
+  const annotationsDiffDetailsInfo = useApi(
+    (params: { documentId: string }) => apiCaller.get<'annotationsDiffDetails'>('annotationsDiffDetails', params),
+    { documentId },
+  );
+  const settingsInfo = useApi(fetchSettings, {});
+
+  if (annotationsDiffDetailsInfo.status === 'error') {
+    return <ErrorState route="annotationsDiffDetails" errorCode={annotationsDiffDetailsInfo.statusCode} />;
+  }
+  if (settingsInfo.status === 'error') {
+    return <ErrorState route="settings" errorCode={settingsInfo.statusCode} />;
+  }
+  if (annotationsDiffDetailsInfo.status === 'loading' || settingsInfo.status === 'loading') {
+    return <LoadingState />;
+  }
+
+  return (
+    <AnnotationsDiffDetails annotationsDiffDetails={annotationsDiffDetailsInfo.data} settings={settingsInfo.data} />
+  );
 }

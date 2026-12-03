@@ -18,11 +18,10 @@ import { AnonymizedDocument } from '../pages/AnonymizedDocument';
 import { Home } from '../pages/Home';
 import { Login } from '../pages/Login';
 import { PublishableDocuments } from '../pages/PublishableDocuments';
-import { SettingsDataFetcher } from '../pages/SettingsDataFetcher';
 import { Statistics } from '../pages/Admin/Statistics';
 import { defaultRoutes, routes } from './routes';
 import { ToBeConfirmedDocuments } from '../pages/Admin/ToBeConfirmedDocuments';
-import { Summary } from '../pages/Admin/Summary/Summary';
+import { Summary } from '../pages/Admin/Summary';
 import { CurrentUser, useCtxUser } from '../contexts/user.context';
 
 export { Router };
@@ -142,10 +141,7 @@ function Router() {
           <Route path={routes.DOCUMENT.getPath()} element={<DocumentInspector />} />
           <Route path={routes.ANONYMIZED_DOCUMENT.getPath()} element={<AnonymizedDocument />} />
           <Route path={routes.PUBLISHABLE_DOCUMENTS.getPath()} element={<PublishableDocuments />} />
-          <Route
-            path={routes.ANNOTATION.getPath()}
-            element={<SettingsDataFetcher>{({ settings }) => <Home settings={settings} />}</SettingsDataFetcher>}
-          />
+          <Route path={routes.ANNOTATION.getPath()} element={<Home />} />
         </Route>
         <Route
           path={routes.DEFAULT.getPath()}

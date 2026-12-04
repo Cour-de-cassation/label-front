@@ -1,13 +1,13 @@
 import React, { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { IconButton, Tooltip, Typography } from '@mui/material';
-import { ChevronLeftRounded } from '@mui/icons-material';
+import { Typography } from '@mui/material';
 import { annotationsDiffType } from 'src/types/annotation';
 import { documentType } from 'src/types/document';
 import { apiCaller, useApi } from 'src/api';
 import { ErrorState } from 'src/components/ErrorState';
 import { LoadingState } from 'src/components/LoadingState';
 import { HeaderSlot } from 'src/components/Header/HeaderSlot';
+import { HeaderBackButton } from 'src/components/Header/HeaderBackButton';
 import {
   AnnotatorStateHandlerContextProvider,
   buildAnnotationsCommitter,
@@ -22,17 +22,14 @@ import { computeFilteredSettings } from 'src/utils/settings/computeFilteredSetti
 
 export function DocumentInspector() {
   const { documentId = '' } = useParams<'documentId'>();
-
-  return <DocumentInspectorContent key={documentId} documentId={documentId} />;
-}
-
-function DocumentInspectorContent({ documentId }: { documentId: string }) {
   const navigate = useNavigate();
   const { displayAlert } = useAlert();
   const { user } = useCtxUser();
   const settingsInfo = useApi(fetchSettings, {});
-  const documentInfo = useApi(() => apiCaller.get('document', { documentId }), {});
-  const annotationsInfo = useApi(() => apiCaller.get('annotations', { documentId }), {});
+  const documentInfo = useApi((params: { documentId: string }) => apiCaller.get('document', params), { documentId });
+  const annotationsInfo = useApi((params: { documentId: string }) => apiCaller.get('annotations', params), {
+    documentId,
+  });
 
   useEffect(() => {
     const userRole = user?.role;
@@ -74,6 +71,16 @@ function DocumentInspectorContent({ documentId }: { documentId: string }) {
     }
   }
 
+  function buildOnStopAnnotatingDocument(document: documentType) {
+    if (document.route !== 'confirmation' && document.route !== 'request') {
+      return undefined;
+    }
+
+    return async () => {
+      navigate(-1);
+    };
+  }
+
   return (
     <AnnotatorStateHandlerContextProvider
       autoSaver={buildAutoSaver({ applySave: applyAutoSave })}
@@ -85,24 +92,10 @@ function DocumentInspectorContent({ documentId }: { documentId: string }) {
       }}
     >
       <HeaderSlot>
-        <Tooltip arrow title={wordings.shared.back}>
-          <IconButton color="neutral" onClick={() => navigate(-1)}>
-            <ChevronLeftRounded />
-          </IconButton>
-        </Tooltip>
+        <HeaderBackButton />
         <Typography>{document.title}</Typography>
       </HeaderSlot>
       <DocumentAnnotator onStopAnnotatingDocument={buildOnStopAnnotatingDocument(document)} />
     </AnnotatorStateHandlerContextProvider>
   );
-
-  function buildOnStopAnnotatingDocument(document: documentType) {
-    if (document.route !== 'confirmation' && document.route !== 'request') {
-      return undefined;
-    }
-
-    return async () => {
-      navigate(-1);
-    };
-  }
 }

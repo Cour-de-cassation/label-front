@@ -240,6 +240,8 @@ const fr = {
     cancel: 'Annuler',
     confirm: 'Confirmer',
     copyToClipboard: 'Copier dans le presse-papier',
+    copyToClipboardSuccess: 'Texte copié dans le presse-papier',
+    copyToClipboardFailed: 'Impossible de copier le texte',
     logout: 'Se déconnecter',
     refresh: 'Rafraîchir',
     moreOptions: "Plus d'options",

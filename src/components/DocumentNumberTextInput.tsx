@@ -1,59 +1,40 @@
-import React, { FormEvent, useState } from 'react';
-import { customThemeType, useCustomTheme, IconButton, TextInput } from 'src/pelta-design-system';
-import { wordings } from '../wordings';
+import React, { ChangeEvent, FormEvent, useState } from 'react';
+import { IconButton, Stack, TextField, Tooltip } from '@mui/material';
+import { SearchRounded } from '@mui/icons-material';
+import { wordings } from 'src/wordings';
 
-export { DocumentNumberTextInput };
-
-function DocumentNumberTextInput(props: {
+type DocumentNumberTextInputProps = {
   onChange: (decisionNumber: number | undefined) => void;
   value: number | undefined;
-}) {
-  const theme = useCustomTheme();
-  const [decisionNumber, setDecisionNumber] = useState<number | undefined>(props.value);
-  const styles = buildStyles(theme);
+};
 
-  return (
-    <form onSubmit={handleSubmit} style={styles.form}>
-      <div style={styles.inputContainer}>
-        <TextInput
-          name="decisionNumber"
-          value={decisionNumber !== undefined ? decisionNumber.toString() : ''}
-          onChange={onChange}
-          placeholder={wordings.business.decisionNumberPlaceholder}
-        />
-      </div>
-      <IconButton
-        hint={wordings.business.decisionNumberHint}
-        onClick={handleSubmit}
-        backgroundColor="default"
-        iconName="search"
-        type="submit"
-      />
-    </form>
-  );
+export function DocumentNumberTextInput({ onChange, value }: DocumentNumberTextInputProps) {
+  const [decisionNumber, setDecisionNumber] = useState<number | undefined>(value);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    props.onChange(decisionNumber);
+    onChange(decisionNumber);
   }
 
-  function onChange(value: string) {
-    const parsedValue = parseInt(value, 10);
-    if (isNaN(parsedValue)) {
-      return setDecisionNumber(undefined);
-    }
-    return setDecisionNumber(parsedValue);
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    const parsedValue = parseInt(event.target.value, 10);
+    setDecisionNumber(isNaN(parsedValue) ? undefined : parsedValue);
   }
-}
 
-function buildStyles(theme: customThemeType) {
-  return {
-    form: {
-      display: 'flex',
-      marginRight: theme.spacing * 2,
-    },
-    inputContainer: {
-      marginRight: theme.spacing,
-    },
-  } as const;
+  return (
+    <Stack component="form" direction="row" onSubmit={handleSubmit} sx={{ alignItems: 'center', gap: 1, mr: 2 }}>
+      <TextField
+        variant="standard"
+        name="decisionNumber"
+        value={decisionNumber ?? ''}
+        onChange={handleChange}
+        placeholder={wordings.business.decisionNumberPlaceholder}
+      />
+      <Tooltip arrow title={wordings.business.decisionNumberHint}>
+        <IconButton color="neutral" type="submit">
+          <SearchRounded />
+        </IconButton>
+      </Tooltip>
+    </Stack>
+  );
 }

@@ -63,4 +63,5 @@ export type documentType = {
   checklist: checklistItemType[];
   externalId: string;
   updateDate: number;
+  userName: string;
 };

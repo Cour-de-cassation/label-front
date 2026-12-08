@@ -6,7 +6,10 @@ import { apiCaller } from '../../../api';
 import { PaginatedTable, tableRowFieldType, ConfirmationPopup, orderDirectionType } from 'src/pelta-design-system';
 import { wordings } from '../../../wordings';
 import { localStorage, treatedDocumentOrderByProperties } from '../../../services/localStorage';
-import { AnnotationsDiffDrawer, annotationDiffDocumentInfoType } from './AnnotationsDiffDrawer';
+import {
+  AnnotationsDiffDrawer,
+  annotationDiffDocumentInfoType,
+} from 'src/components/AnnotationsDiff/AnnotationsDiffDrawer';
 import { useAlert } from '../../../services/alert';
 import { routes } from '../../../router/routes';
 import { useCtxUser } from '../../../contexts/user.context';

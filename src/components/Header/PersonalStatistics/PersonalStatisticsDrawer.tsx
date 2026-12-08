@@ -13,7 +13,16 @@ type PersonalStatisticsDrawerProps = {
   isOpen: boolean;
 };
 
+async function fetchPersonalStatistics({ isOpen }: { isOpen: boolean }) {
+  if (!isOpen) {
+    return { data: null, statusCode: 200 };
+  }
+  return apiCaller.get('personalStatistics');
+}
+
 export function PersonalStatisticsDrawer({ close, isOpen }: PersonalStatisticsDrawerProps) {
+  const personalStatisticsInfo = useApi(fetchPersonalStatistics, { isOpen });
+
   return (
     <Drawer
       anchor="right"
@@ -45,24 +54,16 @@ export function PersonalStatisticsDrawer({ close, isOpen }: PersonalStatisticsDr
             {wordings.statisticsPage.treatedDecisions}
           </Typography>
           <Box>
-            <PersonalStatisticsContent />
+            {personalStatisticsInfo.status === 'loading' && <LoadingState />}
+            {personalStatisticsInfo.status === 'error' && (
+              <ErrorState route="personalStatistics" errorCode={personalStatisticsInfo.statusCode} />
+            )}
+            {personalStatisticsInfo.status === 'success' && personalStatisticsInfo.data && (
+              <PersonalStatisticsTable personalStatistics={personalStatisticsInfo.data} />
+            )}
           </Box>
         </Box>
       </Box>
     </Drawer>
   );
-}
-
-// Rendered only while the drawer is open, so the statistics are fetched again on each opening
-function PersonalStatisticsContent() {
-  const personalStatisticsInfo = useApi(() => apiCaller.get('personalStatistics'), {});
-
-  switch (personalStatisticsInfo.status) {
-    case 'loading':
-      return <LoadingState />;
-    case 'error':
-      return <ErrorState route="personalStatistics" errorCode={personalStatisticsInfo.statusCode} />;
-    case 'success':
-      return <PersonalStatisticsTable personalStatistics={personalStatisticsInfo.data} />;
-  }
 }

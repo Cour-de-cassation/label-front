@@ -1,22 +1,15 @@
 import React, { createContext, use, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
-import { Box, Typography } from '@mui/material';
-import { apiRouteOutType } from 'src/api/apiRouteType';
+import { Stack, Typography } from '@mui/material';
 import { apiCaller, useApi } from '../../api';
 import { AdminMenu, adminMenuPages } from '../AdminMenu/AdminMenu';
 import { HeaderSlot } from '../Header/HeaderSlot';
+import { ErrorState } from '../ErrorState';
+import { LoadingState } from '../LoadingState';
 import { CurrentUser, useCtxUser } from '../../contexts/user.context';
 import { localStorage } from '../../services/localStorage';
-import { DataFetcher } from '../../pages/DataFetcher';
-
-type badgeCountsType = apiRouteOutType<'get', 'adminBadgeCounts'>;
 
 const AdminBadgeCountsRefetchContext = createContext<() => void>(() => undefined);
-
-async function fetchAdminBadgeCounts() {
-  const { data, statusCode } = await apiCaller.get('adminBadgeCounts');
-  return { data, statusCode };
-}
 
 function getUserRole(user: CurrentUser | null): 'admin' | 'scrutator' | undefined {
   const stored = localStorage.adminViewHandler.get();
@@ -34,12 +27,12 @@ export function useAdminBadgeCountsRefetch() {
 export function AdminLayout() {
   const { user } = useCtxUser();
   const { pathname } = useLocation();
-  const badgeCountsFetchInfo = useApi(fetchAdminBadgeCounts, {});
+  const badgeCountsInfo = useApi(() => apiCaller.get('adminBadgeCounts'), {});
   const [badgeCountsPathname, setBadgeCountsPathname] = useState(pathname);
 
   if (pathname !== badgeCountsPathname) {
     setBadgeCountsPathname(pathname);
-    badgeCountsFetchInfo.refetch();
+    badgeCountsInfo.refetch();
   }
 
   const userRole = getUserRole(user);
@@ -47,33 +40,32 @@ export function AdminLayout() {
     return <></>;
   }
 
+  if (badgeCountsInfo.status === 'loading') {
+    return <LoadingState />;
+  }
+  if (badgeCountsInfo.status === 'error') {
+    return <ErrorState route="adminBadgeCounts" errorCode={badgeCountsInfo.statusCode} />;
+  }
+
   const currentHeader = adminMenuPages.find((page) => page.pathname === pathname)?.header;
 
   return (
-    <>
+    <AdminBadgeCountsRefetchContext value={badgeCountsInfo.refetch}>
       {currentHeader && (
         <HeaderSlot>
-          <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+          <Stack>
             <Typography variant="h3">{currentHeader.title}</Typography>
             <Typography>{currentHeader.subtitle}</Typography>
-          </Box>
+          </Stack>
         </HeaderSlot>
       )}
-      <DataFetcher
-        buildComponentWithData={(badgeCounts: badgeCountsType) => (
-          <AdminBadgeCountsRefetchContext value={badgeCountsFetchInfo.refetch}>
-            <Box sx={{ display: 'flex', flex: 1, minWidth: 0 }}>
-              <AdminMenu
-                unreadProblemReportsCount={badgeCounts.unreadProblemReportsCount}
-                toBeConfirmedDocumentsCount={badgeCounts.toBeConfirmedDocumentsCount}
-              />
-              <Outlet />
-            </Box>
-          </AdminBadgeCountsRefetchContext>
-        )}
-        fetchInfo={badgeCountsFetchInfo}
-        route={'adminBadgeCounts'}
-      />
-    </>
+      <Stack direction="row" sx={{ flex: 1, minWidth: 0 }}>
+        <AdminMenu
+          unreadProblemReportsCount={badgeCountsInfo.data.unreadProblemReportsCount}
+          toBeConfirmedDocumentsCount={badgeCountsInfo.data.toBeConfirmedDocumentsCount}
+        />
+        <Outlet />
+      </Stack>
+    </AdminBadgeCountsRefetchContext>
   );
 }

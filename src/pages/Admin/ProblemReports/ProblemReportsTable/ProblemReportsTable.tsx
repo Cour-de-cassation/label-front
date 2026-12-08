@@ -12,7 +12,10 @@ import { sendMail } from 'src/services/sendMail';
 import { wordings } from 'src/wordings';
 import { routes } from '../../../../router/routes';
 import { useCtxUser } from 'src/contexts/user.context';
-import { annotationDiffDocumentInfoType, AnnotationsDiffDrawer } from '../../TreatedDocuments/AnnotationsDiffDrawer';
+import {
+  annotationDiffDocumentInfoType,
+  AnnotationsDiffDrawer,
+} from 'src/components/AnnotationsDiff/AnnotationsDiffDrawer';
 import { getNextStatus } from 'src/utils/document/getNextStatus';
 import { convertTimestampToReadableDate } from 'src/utils/timeOperator';
 

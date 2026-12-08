@@ -71,7 +71,7 @@ export function generateDocument({
   title,
   text,
   updateDate,
-
+  userName,
   checklist,
 }: Partial<documentType> = {}): documentType {
   return {
@@ -89,6 +89,7 @@ export function generateDocument({
     title: title ?? `TITLE_${Math.random()}`,
     text: text ?? `TEXT_${Math.random()}`,
     updateDate: updateDate ?? new Date().getTime(),
+    userName: userName ?? `USER_NAME_${Math.random()}`,
     checklist: checklist ?? generateChecklist(Math.floor(Math.random() * (10 - 0 + 1) + 0)),
   };
 }

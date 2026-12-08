@@ -14,13 +14,24 @@ import { AnnotationsDiffDetails } from './AnnotationsDiffDetails';
 export type annotationDiffDocumentInfoType = {
   _id: string;
   documentNumber: documentType['documentNumber'];
-  userName: string;
+  userName: documentType['userName'];
 };
 
 type AnnotationsDiffDrawerProps = {
   close: () => void;
   documentInfo: annotationDiffDocumentInfoType | undefined;
 };
+
+async function fetchAnnotationsDiff({ documentId }: { documentId: string | undefined }) {
+  if (!documentId) {
+    return { data: null, statusCode: 200 };
+  }
+  const [annotationsDiffDetails, settings] = await Promise.all([
+    apiCaller.get<'annotationsDiffDetails'>('annotationsDiffDetails', { documentId }),
+    fetchSettings(),
+  ]);
+  return { data: { annotationsDiffDetails: annotationsDiffDetails.data, settings: settings.data }, statusCode: 200 };
+}
 
 export function AnnotationsDiffDrawer({ close, documentInfo }: AnnotationsDiffDrawerProps) {
   const annotationsDiffInfo = useApi(fetchAnnotationsDiff, { documentId: documentInfo?._id });
@@ -74,15 +85,4 @@ export function AnnotationsDiffDrawer({ close, documentInfo }: AnnotationsDiffDr
       </Stack>
     </Drawer>
   );
-}
-
-async function fetchAnnotationsDiff({ documentId }: { documentId: string | undefined }) {
-  if (!documentId) {
-    return { data: null, statusCode: 200 };
-  }
-  const [annotationsDiffDetails, settings] = await Promise.all([
-    apiCaller.get<'annotationsDiffDetails'>('annotationsDiffDetails', { documentId }),
-    fetchSettings(),
-  ]);
-  return { data: { annotationsDiffDetails: annotationsDiffDetails.data, settings: settings.data }, statusCode: 200 };
 }

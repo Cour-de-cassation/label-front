@@ -1,38 +1,50 @@
 import React, { createContext, ReactElement, ReactNode, useState } from 'react';
-import { Snackbar, snackbarVariantType } from 'src/pelta-design-system';
+import { Alert, AlertColor, Snackbar } from '@mui/material';
 
-export { AlertHandlerContext, AlertHandlerContextProvider };
+type AlertVariant = 'success' | 'alert' | 'info';
 
-type alertHandlerType = { displayAlert: ({ text, variant, autoHide }: alertType) => void };
-
-type alertType = {
-  variant: snackbarVariantType;
+type AlertType = {
+  variant: AlertVariant;
   text: string;
   autoHide: boolean;
 };
 
-const AlertHandlerContext = createContext<alertHandlerType>({
+type AlertHandlerType = { displayAlert: (alert: AlertType) => void };
+
+const AUTO_HIDE_DURATION = 3 * 1000;
+
+const SEVERITIES: Record<AlertVariant, AlertColor> = {
+  success: 'success',
+  alert: 'error',
+  info: 'info',
+};
+
+export const AlertHandlerContext = createContext<AlertHandlerType>({
   displayAlert: () => null,
 });
 
-function AlertHandlerContextProvider(props: { children: ReactNode }): ReactElement {
-  const [alert, setAlert] = useState<alertType | undefined>(undefined);
-  const alertHandler = {
-    displayAlert: setAlert,
-  };
+export function AlertHandlerContextProvider({ children }: { children: ReactNode }): ReactElement {
+  const [alert, setAlert] = useState<AlertType | undefined>(undefined);
+
+  function closeAlert() {
+    setAlert(undefined);
+  }
 
   return (
-    <AlertHandlerContext value={alertHandler}>
+    <AlertHandlerContext value={{ displayAlert: setAlert }}>
       {!!alert && (
-        <Snackbar
-          variant={alert.variant}
-          text={alert.text}
-          isOpen
-          autoHide={alert.autoHide}
-          onClose={() => setAlert(undefined)}
-        />
+        <Snackbar open onClose={closeAlert} autoHideDuration={alert.autoHide ? AUTO_HIDE_DURATION : undefined}>
+          <Alert
+            variant="filled"
+            severity={SEVERITIES[alert.variant]}
+            onClose={alert.autoHide ? undefined : closeAlert}
+            sx={{ maxWidth: 400, bgcolor: `${SEVERITIES[alert.variant]}.main`, typography: 'body1' }}
+          >
+            {alert.text}
+          </Alert>
+        </Snackbar>
       )}
-      {props.children}
+      {children}
     </AlertHandlerContext>
   );
 }

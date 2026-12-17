@@ -1,7 +1,7 @@
+import { documentRowsType } from 'src/api/apiSchema';
 import React, { useState } from 'react';
 import { uniq, flatten } from 'lodash';
 import { keysOf } from 'src/utils/keysOf';
-import { apiRouteOutType } from 'src/api/apiRouteType';
 import { userType } from 'src/types/user';
 import { documentType } from 'src/types/document';
 import { customThemeType, useCustomTheme } from 'src/pelta-design-system';
@@ -14,7 +14,7 @@ import { UntreatedDocumentsTable } from './UntreatedDocumentsTable';
 export { UntreatedDocuments };
 
 function UntreatedDocuments(props: {
-  untreatedDocuments: apiRouteOutType<'get', 'untreatedDocuments'>;
+  untreatedDocuments: documentRowsType<'untreated'>;
   users: Array<Pick<userType, '_id' | 'name'>>;
   refetch: () => void;
   isLoading: boolean;
@@ -101,7 +101,7 @@ function UntreatedDocuments(props: {
   }
 
   function getFilteredUntreatedDocuments(
-    untreatedDocuments: apiRouteOutType<'get', 'untreatedDocuments'>,
+    untreatedDocuments: documentRowsType<'untreated'>,
     filterValues: untreatedDocumentFilterType,
   ) {
     return untreatedDocuments.filter((untreatedDocument) => {
@@ -140,16 +140,13 @@ function UntreatedDocuments(props: {
     });
   }
 
-  function filterSearchedDocuments(
-    untreatedDocuments: apiRouteOutType<'get', 'untreatedDocuments'>,
-    searchedDocumentNumber: number,
-  ) {
+  function filterSearchedDocuments(untreatedDocuments: documentRowsType<'untreated'>, searchedDocumentNumber: number) {
     return untreatedDocuments.filter((untreatedDocument) =>
       untreatedDocument.document.documentNumber.toString().includes(searchedDocumentNumber.toString()),
     );
   }
 
-  function extractFilterInfoFromDocuments(untreatedDocuments: apiRouteOutType<'get', 'untreatedDocuments'>) {
+  function extractFilterInfoFromDocuments(untreatedDocuments: documentRowsType<'untreated'>) {
     const publicationCategoryLetters = uniq(
       flatten(untreatedDocuments.map((untreatedDocument) => untreatedDocument.document.publicationCategory)),
     );

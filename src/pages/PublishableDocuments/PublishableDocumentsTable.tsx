@@ -1,7 +1,7 @@
+import { documentRowsType } from 'src/api/apiSchema';
 import React from 'react';
 import { useNavigate } from 'react-router';
 import { Text } from 'src/pelta-design-system';
-import { apiRouteOutType } from 'src/api/apiRouteType';
 import { orderDirectionType, PaginatedTable, tableRowFieldType } from 'src/pelta-design-system';
 import { localStorage, publishableDocumentOrderByProperties } from '../../services/localStorage';
 import { wordings } from '../../wordings';
@@ -12,14 +12,14 @@ import format from 'string-template';
 export { PublishableDocumentsTable };
 
 function PublishableDocumentsTable(props: {
-  publishableDocuments: apiRouteOutType<'get', 'publishableDocuments'>;
+  publishableDocuments: documentRowsType<'publishable'>;
   refetch: () => void;
 }) {
   const navigate = useNavigate();
   const fields = buildPublishableDocumentsFields();
   const styles = buildStyles();
   const numberConfirmationDecision = props.publishableDocuments.filter(
-    (document) => document.route == 'confirmation',
+    ({ document }) => document.route == 'confirmation',
   ).length;
   const orderByProperty = localStorage.publishableDocumentsStateHandler.getOrderByProperty();
   const orderDirection = localStorage.publishableDocumentsStateHandler.getOrderDirection();
@@ -37,7 +37,7 @@ function PublishableDocumentsTable(props: {
       <PaginatedTable
         fields={fields}
         data={props.publishableDocuments}
-        getRowKey={(publishableDocument) => publishableDocument._id}
+        getRowKey={(publishableDocument) => publishableDocument.document._id}
         buildOptionItems={buildOptionItems}
         defaultOrderByProperty={orderByProperty}
         defaultOrderDirection={orderDirection}
@@ -55,12 +55,12 @@ function PublishableDocumentsTable(props: {
     localStorage.publishableDocumentsStateHandler.setOrderDirection(newOrderDirection);
   }
 
-  function buildOptionItems(publishableDocument: apiRouteOutType<'get', 'publishableDocuments'>[number]) {
+  function buildOptionItems(publishableDocument: documentRowsType<'publishable'>[number]) {
     const openAnonymizedDocumentOptionItem = {
       kind: 'text' as const,
       text: wordings.publishableDocumentsPage.table.optionItems.openAnonymizedDocument,
       onClick: () => {
-        navigate(routes.ANONYMIZED_DOCUMENT.getPath(publishableDocument._id));
+        navigate(routes.ANONYMIZED_DOCUMENT.getPath(publishableDocument.document._id));
         return;
       },
     };
@@ -71,16 +71,13 @@ function PublishableDocumentsTable(props: {
 
 function buildPublishableDocumentsFields() {
   const publishableDocumentsFields: Array<
-    tableRowFieldType<
-      apiRouteOutType<'get', 'publishableDocuments'>[number],
-      (typeof publishableDocumentOrderByProperties)[number]
-    >
+    tableRowFieldType<documentRowsType<'publishable'>[number], (typeof publishableDocumentOrderByProperties)[number]>
   > = [
     {
       id: 'documentNumber',
       title: wordings.business.filters.columnTitles.documentNumber,
       canBeSorted: true,
-      extractor: (publishableDocument) => JSON.stringify(publishableDocument.documentNumber),
+      extractor: (publishableDocument) => JSON.stringify(publishableDocument.document.documentNumber),
       width: 3,
     },
     {
@@ -88,28 +85,28 @@ function buildPublishableDocumentsFields() {
       title: wordings.business.filters.columnTitles.jurisdiction.title,
       tooltipText: wordings.business.filters.columnTitles.jurisdiction.tooltipText,
       canBeSorted: true,
-      extractor: (publishableDocument) => publishableDocument.jurisdiction,
+      extractor: (publishableDocument) => publishableDocument.document.jurisdiction,
       width: 4,
     },
     {
       id: 'chamberName',
       title: wordings.business.filters.columnTitles.chamberName,
       canBeSorted: true,
-      extractor: (publishableDocument) => publishableDocument.chamberName,
+      extractor: (publishableDocument) => publishableDocument.document.chamberName,
       width: 4,
     },
     {
       id: 'appealNumber',
       title: wordings.business.filters.columnTitles.appealNumber,
       canBeSorted: true,
-      extractor: (publishableDocument) => publishableDocument.appealNumber,
+      extractor: (publishableDocument) => publishableDocument.document.appealNumber,
       width: 4,
     },
     {
       id: 'status',
       title: wordings.business.filters.columnTitles.status,
       canBeSorted: true,
-      extractor: (publishableDocument) => wordings.business.documentStatus[publishableDocument.status],
+      extractor: (publishableDocument) => wordings.business.documentStatus[publishableDocument.document.status],
       width: 4,
     },
     {
@@ -118,8 +115,10 @@ function buildPublishableDocumentsFields() {
       tooltipText: wordings.business.filters.columnTitles.creationDate.tooltipText,
       canBeSorted: true,
       extractor: (publishableDocument) =>
-        publishableDocument.creationDate ? convertTimestampToReadableDate(publishableDocument.creationDate, true) : '-',
-      getSortingValue: (publishableDocument) => publishableDocument.creationDate || 0,
+        publishableDocument.document.creationDate
+          ? convertTimestampToReadableDate(publishableDocument.document.creationDate, true)
+          : '-',
+      getSortingValue: (publishableDocument) => publishableDocument.document.creationDate || 0,
       width: 3,
     },
   ];

@@ -10,9 +10,7 @@ import { PreAssignDocuments } from '../pages/Admin/PreAssignDocuments';
 import { UntreatedDocuments } from '../pages/Admin/UntreatedDocuments';
 import { ProblemReportsDataFetcher } from '../pages/Admin/ProblemReports/ProblemReportsDataFetcher';
 import { PreAssignDocumentsDataFetcher } from '../pages/Admin/PreAssignDocuments/PreAssignDocumentsDataFetcher';
-import { ToBeConfirmedDocumentsDataFetcher } from '../pages/Admin/ToBeConfirmedDocuments/ToBeConfirmedDocumentsDataFetcher';
-import { TreatedDocumentsDataFetcher } from '../pages/Admin/TreatedDocuments/TreatedDocumentsDataFetcher';
-import { UntreatedDocumentsDataFetcher } from '../pages/Admin/UntreatedDocuments/UntreatedDocumentsDataFetcher';
+import { DocumentRowsDataFetcher } from '../pages/DocumentRowsDataFetcher';
 import { WorkingUsersDataFetcher } from '../pages/Admin/WorkingUsers/WorkingUsersDataFetcher';
 import { AnonymizedDocument } from '../pages/AnonymizedDocument';
 import { Home } from '../pages/Home';
@@ -90,8 +88,8 @@ function Router() {
               element={
                 <WorkingUsersDataFetcher>
                   {({ workingUsers }) => (
-                    <ToBeConfirmedDocumentsDataFetcher>
-                      {({ toBeConfirmedDocuments, refetch, isLoading }) => (
+                    <DocumentRowsDataFetcher view="toBeConfirmed">
+                      {({ documentRows: toBeConfirmedDocuments, refetch, isLoading }) => (
                         <BadgeRefreshingChild refetch={refetch}>
                           {(combinedRefetch) => (
                             <ToBeConfirmedDocuments
@@ -103,7 +101,7 @@ function Router() {
                           )}
                         </BadgeRefreshingChild>
                       )}
-                    </ToBeConfirmedDocumentsDataFetcher>
+                    </DocumentRowsDataFetcher>
                   )}
                 </WorkingUsersDataFetcher>
               }
@@ -111,11 +109,11 @@ function Router() {
             <Route
               path={routes.TREATED_DOCUMENTS.getPath()}
               element={
-                <TreatedDocumentsDataFetcher>
-                  {({ treatedDocuments, refetch, isLoading }) => (
+                <DocumentRowsDataFetcher view="treated">
+                  {({ documentRows: treatedDocuments, refetch, isLoading }) => (
                     <TreatedDocuments treatedDocuments={treatedDocuments} refetch={refetch} isLoading={isLoading} />
                   )}
-                </TreatedDocumentsDataFetcher>
+                </DocumentRowsDataFetcher>
               }
             />
             <Route
@@ -123,8 +121,8 @@ function Router() {
               element={
                 <WorkingUsersDataFetcher>
                   {({ workingUsers }) => (
-                    <UntreatedDocumentsDataFetcher>
-                      {({ untreatedDocuments, refetch, isLoading }) => (
+                    <DocumentRowsDataFetcher view="untreated">
+                      {({ documentRows: untreatedDocuments, refetch, isLoading }) => (
                         <UntreatedDocuments
                           users={workingUsers.map(({ _id, name }) => ({ _id, name }))}
                           untreatedDocuments={untreatedDocuments}
@@ -132,7 +130,7 @@ function Router() {
                           isLoading={isLoading}
                         />
                       )}
-                    </UntreatedDocumentsDataFetcher>
+                    </DocumentRowsDataFetcher>
                   )}
                 </WorkingUsersDataFetcher>
               }

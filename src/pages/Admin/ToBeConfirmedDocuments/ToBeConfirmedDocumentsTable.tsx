@@ -1,6 +1,6 @@
+import { documentRowsType } from 'src/api/apiSchema';
 import React from 'react';
 import { useNavigate } from 'react-router';
-import { apiRouteOutType } from 'src/api/apiRouteType';
 import { userType } from 'src/types/user';
 import { customThemeType, useCustomTheme, PaginatedTable, tableRowFieldType } from 'src/pelta-design-system';
 import { DocumentReviewStatusIcon, PublicationCategoryBadge } from '../../../components';
@@ -17,7 +17,7 @@ const TABLE_ICON_SIZE = 28;
 function ToBeConfirmedDocumentsTable(props: {
   refetch: () => void;
   users: Array<Pick<userType, '_id' | 'name'>>;
-  toBeConfirmedDocuments: apiRouteOutType<'get', 'toBeConfirmedDocuments'>;
+  toBeConfirmedDocuments: documentRowsType<'toBeConfirmed'>;
 }) {
   const theme = useCustomTheme();
   const navigate = useNavigate();
@@ -36,7 +36,7 @@ function ToBeConfirmedDocumentsTable(props: {
     </div>
   );
 
-  function buildOptionItems(toBeConfirmedDocument: apiRouteOutType<'get', 'toBeConfirmedDocuments'>[number]) {
+  function buildOptionItems(toBeConfirmedDocument: documentRowsType<'toBeConfirmed'>[number]) {
     const openDocumentOption = {
       kind: 'text' as const,
       text: wordings.toBeConfirmedDocumentsPage.table.optionItems.openDocument,
@@ -50,7 +50,7 @@ function ToBeConfirmedDocumentsTable(props: {
   function buildToBeConfirmedDocumentsFields() {
     const toBeConfirmedDocumentsFields: Array<
       tableRowFieldType<
-        apiRouteOutType<'get', 'toBeConfirmedDocuments'>[number],
+        documentRowsType<'toBeConfirmed'>[number],
         (typeof toBeConfirmedDocumentOrderByProperties)[number]
       >
     > = [

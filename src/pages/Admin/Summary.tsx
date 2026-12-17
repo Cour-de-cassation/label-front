@@ -8,13 +8,13 @@ import { SummaryCard } from 'src/components/Summary/SummaryCard';
 import { wordings } from 'src/wordings';
 
 export function Summary() {
-  const summaryInfo = useApi(() => apiCaller.get<'summary'>('summary'), {});
+  const summaryInfo = useApi(() => apiCaller.get<'counts'>('counts'), {});
 
   if (summaryInfo.status === 'loading') {
     return <LoadingState />;
   }
   if (summaryInfo.status === 'error') {
-    return <ErrorState route="summary" errorCode={summaryInfo.statusCode} />;
+    return <ErrorState route="counts" errorCode={summaryInfo.statusCode} />;
   }
 
   return (
@@ -26,7 +26,7 @@ export function Summary() {
         <Typography variant="h1" sx={{ fontSize: 50, mb: 7 }}>
           {wordings.summaryPage.welcomeMessage}
         </Typography>
-        <SummaryCard summary={summaryInfo.data} />
+        <SummaryCard documentsCounts={summaryInfo.data.documents} />
       </Stack>
     </Stack>
   );

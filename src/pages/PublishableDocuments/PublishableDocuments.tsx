@@ -4,7 +4,7 @@ import { Typography } from '@mui/material';
 import { HeaderSlot } from '../../components/Header/HeaderSlot';
 import { heights } from '../../theme/layout';
 import { wordings } from '../../wordings';
-import { PublishableDocumentsDataFetcher } from './PublishableDocumentsDataFetcher';
+import { DocumentRowsDataFetcher } from '../DocumentRowsDataFetcher';
 import { PublishableDocumentsTable } from './PublishableDocumentsTable';
 
 export { PublishableDocuments };
@@ -21,8 +21,8 @@ function PublishableDocuments() {
         <Typography>{wordings.publishableDocumentsPage.title}</Typography>
       </HeaderSlot>
       <div style={styles.contentContainer}>
-        <PublishableDocumentsDataFetcher>
-          {({ publishableDocuments, refetch }) => (
+        <DocumentRowsDataFetcher view="publishable">
+          {({ documentRows: publishableDocuments, refetch }) => (
             <div style={styles.table}>
               <div style={styles.tableHeaderContainer}>
                 <div style={styles.tableHeader}></div>
@@ -32,7 +32,7 @@ function PublishableDocuments() {
               </div>
             </div>
           )}
-        </PublishableDocumentsDataFetcher>
+        </DocumentRowsDataFetcher>
       </div>
     </>
   );

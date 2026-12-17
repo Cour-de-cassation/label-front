@@ -1,8 +1,8 @@
+import { documentRowsType } from 'src/api/apiSchema';
 import React, { useState } from 'react';
 import { flatten, uniq } from 'lodash';
 import { customThemeType, useCustomTheme, tableRowFieldType } from 'src/pelta-design-system';
 import { keysOf } from 'src/utils/keysOf';
-import { apiRouteOutType } from 'src/api/apiRouteType';
 import { documentType } from 'src/types/document';
 import { userType } from 'src/types/user';
 import { DocumentReviewStatusIcon, DocumentsTableHeader, PublicationCategoryBadge } from '../../../components';
@@ -26,7 +26,7 @@ export { TreatedDocuments };
 const TABLE_ICON_SIZE = 28;
 
 function TreatedDocuments(props: {
-  treatedDocuments: apiRouteOutType<'get', 'treatedDocuments'>;
+  treatedDocuments: documentRowsType<'treated'>;
   refetch: () => void;
   isLoading: boolean;
 }) {
@@ -139,7 +139,7 @@ function TreatedDocuments(props: {
   }
 
   function getFilteredTreatedDocuments(
-    treatedDocuments: apiRouteOutType<'get', 'treatedDocuments'>,
+    treatedDocuments: documentRowsType<'treated'>,
     filterValues: treatedDocumentFilterType,
   ) {
     return treatedDocuments.filter((treatedDocument) => {
@@ -215,7 +215,7 @@ function TreatedDocuments(props: {
     });
   }
 
-  function extractFilterInfoFromTreatedDocuments(treatedDocuments: apiRouteOutType<'get', 'treatedDocuments'>) {
+  function extractFilterInfoFromTreatedDocuments(treatedDocuments: documentRowsType<'treated'>) {
     const jurisdictions = uniq(treatedDocuments.map((treatedDocument) => treatedDocument.document.jurisdiction));
     const publicationCategoryLetters = uniq(
       flatten(treatedDocuments.map((treatedDocument) => treatedDocument.document.publicationCategory)),
@@ -246,10 +246,7 @@ function TreatedDocuments(props: {
 
   function buildTreatedDocumentsFields() {
     const treatedDocumentsFields: Array<
-      tableRowFieldType<
-        apiRouteOutType<'get', 'treatedDocuments'>[number],
-        (typeof treatedDocumentOrderByProperties)[number]
-      >
+      tableRowFieldType<documentRowsType<'treated'>[number], (typeof treatedDocumentOrderByProperties)[number]>
     > = [
       {
         id: 'documentNumber',
@@ -406,10 +403,7 @@ function TreatedDocuments(props: {
     return treatedDocumentsFields;
   }
 
-  function filterSearchedDocuments(
-    treatedDocuments: apiRouteOutType<'get', 'treatedDocuments'>,
-    searchedDocumentNumber: number,
-  ) {
+  function filterSearchedDocuments(treatedDocuments: documentRowsType<'treated'>, searchedDocumentNumber: number) {
     return treatedDocuments.filter((treatedDocument) =>
       treatedDocument.document.documentNumber.toString().includes(searchedDocumentNumber.toString()),
     );

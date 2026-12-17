@@ -101,8 +101,9 @@ function DocumentSwitcher(props: {
       }
 
       try {
-        await apiCaller.post<'resetTreatmentLastUpdateDate'>('resetTreatmentLastUpdateDate', {
+        await apiCaller.post<'treatmentActivity'>('treatmentActivity', {
           assignationId: choice.assignationId,
+          isActive: false,
         });
 
         const nextStatus = getNextStatus({

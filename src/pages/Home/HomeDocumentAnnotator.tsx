@@ -81,13 +81,13 @@ function HomeDocumentAnnotator(props: {
   );
 
   async function onStopAnnotatingDocument({ assignationId }: { assignationId: assignationType['_id'] }) {
-    await apiCaller.post<'updateTreatmentDuration'>('updateTreatmentDuration', { assignationId });
+    await apiCaller.post<'treatmentActivity'>('treatmentActivity', { assignationId, isActive: true });
     props.fetchNewDocumentsForUser();
   }
 
   async function applyAutoSave(annotationsDiff: annotationsDiffType) {
     try {
-      await apiCaller.post<'updateTreatmentForAssignationId'>('updateTreatmentForAssignationId', {
+      await apiCaller.post<'updateTreatment'>('updateTreatment', {
         annotationsDiff,
         assignationId: props.assignationId,
       });

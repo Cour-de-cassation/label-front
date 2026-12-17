@@ -1,6 +1,6 @@
+import { documentRowsType } from 'src/api/apiSchema';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { apiRouteOutType } from 'src/api/apiRouteType';
 import { documentType } from 'src/types/document';
 import { apiCaller } from '../../../api';
 import { PaginatedTable, tableRowFieldType, ConfirmationPopup, orderDirectionType } from 'src/pelta-design-system';
@@ -19,13 +19,10 @@ export { TreatedDocumentsTable };
 
 function TreatedDocumentsTable(props: {
   fields: Array<
-    tableRowFieldType<
-      apiRouteOutType<'get', 'treatedDocuments'>[number],
-      (typeof treatedDocumentOrderByProperties)[number]
-    >
+    tableRowFieldType<documentRowsType<'treated'>[number], (typeof treatedDocumentOrderByProperties)[number]>
   >;
   refetch: () => void;
-  treatedDocuments: apiRouteOutType<'get', 'treatedDocuments'>;
+  treatedDocuments: documentRowsType<'treated'>;
 }) {
   const navigate = useNavigate();
   const [documentIdToReset, setDocumentIdToReset] = useState<documentType['_id'] | undefined>(undefined);
@@ -99,7 +96,7 @@ function TreatedDocumentsTable(props: {
     };
   }
 
-  function buildOptionItems(treatmentWithDetails: apiRouteOutType<'get', 'treatedDocuments'>[number]) {
+  function buildOptionItems(treatmentWithDetails: documentRowsType<'treated'>[number]) {
     const userRole = user?.role;
     const adminView = localStorage.adminViewHandler.get();
 

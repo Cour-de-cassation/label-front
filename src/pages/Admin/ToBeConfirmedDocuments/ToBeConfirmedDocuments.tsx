@@ -1,7 +1,7 @@
+import { documentRowsType } from 'src/api/apiSchema';
 import React, { useState } from 'react';
 import { flatten, uniq } from 'lodash';
 import { keysOf } from 'src/utils/keysOf';
-import { apiRouteOutType } from 'src/api/apiRouteType';
 import { userType } from 'src/types/user';
 import { documentType } from 'src/types/document';
 import { customThemeType, useCustomTheme } from 'src/pelta-design-system';
@@ -18,7 +18,7 @@ import { ToBeConfirmedDocumentsTable } from './ToBeConfirmedDocumentsTable';
 export { ToBeConfirmedDocuments };
 
 function ToBeConfirmedDocuments(props: {
-  toBeConfirmedDocuments: apiRouteOutType<'get', 'toBeConfirmedDocuments'>;
+  toBeConfirmedDocuments: documentRowsType<'toBeConfirmed'>;
   users: Array<Pick<userType, '_id' | 'name'>>;
   refetch: () => void;
   isLoading: boolean;
@@ -103,9 +103,7 @@ function ToBeConfirmedDocuments(props: {
     setSearchedDocumentNumber(searchedDocumentNumber);
   }
 
-  function extractFilterInfoFromToBeConfirmedDocuments(
-    treatedDocuments: apiRouteOutType<'get', 'toBeConfirmedDocuments'>,
-  ) {
+  function extractFilterInfoFromToBeConfirmedDocuments(treatedDocuments: documentRowsType<'toBeConfirmed'>) {
     const jurisdictions = uniq(treatedDocuments.map((treatedDocument) => treatedDocument.document.jurisdiction));
     const publicationCategoryLetters = uniq(
       flatten(treatedDocuments.map((treatedDocument) => treatedDocument.document.publicationCategory)),
@@ -131,7 +129,7 @@ function ToBeConfirmedDocuments(props: {
   }
 
   function getFilteredToBeConfirmedDocuments(
-    toBeConfirmedDocuments: apiRouteOutType<'get', 'toBeConfirmedDocuments'>,
+    toBeConfirmedDocuments: documentRowsType<'toBeConfirmed'>,
     filterValues: toBeConfirmedDocumentFilterType,
   ) {
     return toBeConfirmedDocuments.filter((toBeConfirmedDocument) => {
@@ -175,7 +173,7 @@ function ToBeConfirmedDocuments(props: {
   }
 
   function filterSearchedDocuments(
-    toBeConfirmedDocuments: apiRouteOutType<'get', 'toBeConfirmedDocuments'>,
+    toBeConfirmedDocuments: documentRowsType<'toBeConfirmed'>,
     searchedDocumentNumber: number,
   ) {
     return toBeConfirmedDocuments.filter((treatedDocument) =>

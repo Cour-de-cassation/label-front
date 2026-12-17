@@ -61,7 +61,7 @@ export function DocumentInspector() {
 
   async function applyAutoSave(annotationsDiff: annotationsDiffType) {
     try {
-      await apiCaller.post<'updateTreatmentForDocumentId'>('updateTreatmentForDocumentId', {
+      await apiCaller.post<'updateTreatment'>('updateTreatment', {
         annotationsDiff,
         documentId: document._id,
       });

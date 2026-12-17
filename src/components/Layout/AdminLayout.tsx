@@ -27,7 +27,7 @@ export function useAdminBadgeCountsRefetch() {
 export function AdminLayout() {
   const { user } = useCtxUser();
   const { pathname } = useLocation();
-  const badgeCountsInfo = useApi(() => apiCaller.get('adminBadgeCounts'), {});
+  const badgeCountsInfo = useApi(() => apiCaller.get<'counts'>('counts'), {});
   const [badgeCountsPathname, setBadgeCountsPathname] = useState(pathname);
 
   if (pathname !== badgeCountsPathname) {
@@ -44,7 +44,7 @@ export function AdminLayout() {
     return <LoadingState />;
   }
   if (badgeCountsInfo.status === 'error') {
-    return <ErrorState route="adminBadgeCounts" errorCode={badgeCountsInfo.statusCode} />;
+    return <ErrorState route="counts" errorCode={badgeCountsInfo.statusCode} />;
   }
 
   const currentHeader = adminMenuPages.find((page) => page.pathname === pathname)?.header;
@@ -61,8 +61,8 @@ export function AdminLayout() {
       )}
       <Stack direction="row" sx={{ flex: 1, minWidth: 0 }}>
         <AdminMenu
-          unreadProblemReportsCount={badgeCountsInfo.data.unreadProblemReportsCount}
-          toBeConfirmedDocumentsCount={badgeCountsInfo.data.toBeConfirmedDocumentsCount}
+          unreadProblemReportsCount={badgeCountsInfo.data.unreadProblemReports}
+          toBeConfirmedDocumentsCount={badgeCountsInfo.data.documents.toBeConfirmed}
         />
         <Outlet />
       </Stack>

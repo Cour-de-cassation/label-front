@@ -29,15 +29,10 @@ function DocumentPanel(props: { splittedTextByLine: splittedTextByLineType }): R
       let lastVerticalPosition = 0;
       return async () => {
         const currentVerticalPosition = viewerScrollerHandler.getCurrentVerticalPosition();
-        if (lastVerticalPosition !== currentVerticalPosition) {
-          await apiCaller.post<'updateTreatmentDuration'>('updateTreatmentDuration', {
-            assignationId,
-          });
-        } else {
-          await apiCaller.post<'resetTreatmentLastUpdateDate'>('resetTreatmentLastUpdateDate', {
-            assignationId,
-          });
-        }
+        await apiCaller.post<'treatmentActivity'>('treatmentActivity', {
+          assignationId,
+          isActive: lastVerticalPosition !== currentVerticalPosition,
+        });
         lastVerticalPosition = currentVerticalPosition;
       };
     }

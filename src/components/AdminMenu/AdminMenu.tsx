@@ -11,7 +11,6 @@ import {
   ReportProblemRounded,
   SvgIconComponent,
 } from '@mui/icons-material';
-import { apiRouteOutType } from 'src/api/apiRouteType';
 import { routes } from 'src/router/routes';
 import { widths } from 'src/theme/layout';
 import { wordings } from 'src/wordings';
@@ -25,7 +24,7 @@ type AdminMenuPage = {
   pathname: string;
   header: { title: string; subtitle: string };
   Icon: SvgIconComponent;
-  badge?: keyof apiRouteOutType<'get', 'adminBadgeCounts'>;
+  badge?: keyof AdminMenuProps;
 };
 
 export const adminMenuPages: AdminMenuPage[] = [

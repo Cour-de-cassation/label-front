@@ -1,6 +1,6 @@
+import { documentRowsType } from 'src/api/apiSchema';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { apiRouteOutType } from 'src/api/apiRouteType';
 import { documentType } from 'src/types/document';
 import { userType } from 'src/types/user';
 import {
@@ -27,7 +27,7 @@ const TABLE_ICON_SIZE = 24;
 function UntreatedDocumentsTable(props: {
   refetch: () => void;
   users: Array<Pick<userType, '_id' | 'name'>>;
-  untreatedDocuments: apiRouteOutType<'get', 'untreatedDocuments'>;
+  untreatedDocuments: documentRowsType<'untreated'>;
 }) {
   const navigate = useNavigate();
   const theme = useCustomTheme();
@@ -74,7 +74,7 @@ function UntreatedDocumentsTable(props: {
     localStorage.untreatedDocumentsStateHandler.setOrderDirection(newOrderDirection);
   }
 
-  function buildOptionItems(untreatedDocument: apiRouteOutType<'get', 'untreatedDocuments'>[number]) {
+  function buildOptionItems(untreatedDocument: documentRowsType<'untreated'>[number]) {
     const userRole = user?.role;
     const adminView = localStorage.adminViewHandler.get();
 
@@ -182,10 +182,7 @@ function UntreatedDocumentsTable(props: {
 
   function buildUntreatedDocumentsFields() {
     const untreatedDocumentsFields: Array<
-      tableRowFieldType<
-        apiRouteOutType<'get', 'untreatedDocuments'>[number],
-        (typeof untreatedDocumentOrderByProperties)[number]
-      >
+      tableRowFieldType<documentRowsType<'untreated'>[number], (typeof untreatedDocumentOrderByProperties)[number]>
     > = [
       {
         id: 'documentNumber',

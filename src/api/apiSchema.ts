@@ -7,6 +7,49 @@ import { preAssignationType } from 'src/types/preAssignation';
 import { ressourceFilterType } from 'src/types/ressourceFilter';
 import { documentImporterType, documentRouteType, documentStatusType } from 'src/types/document';
 
+export type documentViewType = 'untreated' | 'toBeConfirmed' | 'treated' | 'publishable';
+
+type documentRowDocumentType = {
+  _id: documentType['_id'];
+  creationDate: documentType['creationDate'];
+  decisionDate: documentType['decisionMetadata']['date'];
+  documentNumber: documentType['documentNumber'];
+  jurisdiction: documentType['decisionMetadata']['jurisdiction'];
+  occultationBlock: documentType['decisionMetadata']['occultationBlock'];
+  appealNumber: documentType['decisionMetadata']['appealNumber'];
+  chamberName: documentType['decisionMetadata']['chamberName'];
+  publicationCategory: documentType['publicationCategory'];
+  route: documentRouteType;
+  source: documentType['source'];
+  status: documentStatusType;
+};
+
+type documentRowWithUserInfoType = {
+  document: documentRowDocumentType & { reviewStatus: documentType['reviewStatus'] };
+  userNames: string[];
+};
+
+type documentRowWithTreatmentsSummaryType = documentRowWithUserInfoType & {
+  totalTreatmentDuration: number | undefined;
+  lastTreatmentDate: number | undefined;
+};
+
+/** Rows of the `documents` route for each view; the publishable view does not expose user info */
+type documentRowsByViewType = {
+  untreated: documentRowWithUserInfoType[];
+  toBeConfirmed: documentRowWithTreatmentsSummaryType[];
+  treated: (documentRowWithTreatmentsSummaryType & {
+    statistic: {
+      surAnnotationsCount: number | undefined;
+      subAnnotationsSensitiveCount: number | undefined;
+      subAnnotationsNonSensitiveCount: number | undefined;
+    };
+  })[];
+  publishable: { document: documentRowDocumentType }[];
+};
+
+export type documentRowsType<viewT extends documentViewType> = documentRowsByViewType[viewT];
+
 export type ApiSchema = {
   get: {
     aggregatedStatistics: {
@@ -102,10 +145,10 @@ export type ApiSchema = {
       };
     };
 
-    adminBadgeCounts: {
+    counts: {
       out: {
-        unreadProblemReportsCount: number;
-        toBeConfirmedDocumentsCount: number;
+        documents: Record<documentStatusType, number>;
+        unreadProblemReports: number;
       };
     };
 
@@ -133,16 +176,7 @@ export type ApiSchema = {
           email: userType['email'];
           name: userType['name'];
         };
-        document?: {
-          _id: documentType['_id'];
-          documentNumber: documentType['documentNumber'];
-          source: documentType['source'];
-          jurisdiction: documentType['decisionMetadata']['jurisdiction'];
-          appealNumber: documentType['decisionMetadata']['appealNumber'];
-          publicationCategory: documentType['publicationCategory'];
-          route: documentRouteType;
-          status: documentStatusType;
-        };
+        document?: documentRowDocumentType & { reviewStatus: documentType['reviewStatus'] };
       }[];
     };
 
@@ -159,95 +193,17 @@ export type ApiSchema = {
       };
     };
 
-    summary: {
-      in: Record<string, never>;
-      out: {
-        freeDocuments: number;
-        pendingDocuments: number;
-        savedDocuments: number;
-        doneDocuments: number;
-        lockedDocuments: number;
+    documents: {
+      in: {
+        view: documentViewType;
       };
-    };
-
-    publishableDocuments: {
-      out: {
-        _id: documentType['_id'];
-        appealNumber: documentType['decisionMetadata']['appealNumber'];
-        chamberName: documentType['decisionMetadata']['chamberName'];
-        creationDate: documentType['creationDate'];
-        documentNumber: documentType['documentNumber'];
-        jurisdiction: documentType['decisionMetadata']['jurisdiction'];
-        publicationCategory: documentType['publicationCategory'];
-        route: documentRouteType;
-        status: documentStatusType;
-      }[];
-    };
-
-    toBeConfirmedDocuments: {
-      out: {
-        document: {
-          _id: documentType['_id'];
-          documentNumber: documentType['documentNumber'];
-          jurisdiction: documentType['decisionMetadata']['jurisdiction'];
-          occultationBlock: documentType['decisionMetadata']['occultationBlock'];
-          reviewStatus: documentType['reviewStatus'];
-          publicationCategory: documentType['publicationCategory'];
-          route: documentRouteType;
-        };
-        totalTreatmentDuration: number | undefined;
-        lastTreatmentDate: number | undefined;
-        userNames: string[];
-      }[];
-    };
-
-    treatedDocuments: {
-      out: {
-        document: {
-          _id: documentType['_id'];
-          creationDate: documentType['creationDate'];
-          documentNumber: documentType['documentNumber'];
-          jurisdiction: documentType['decisionMetadata']['jurisdiction'];
-          occultationBlock: documentType['decisionMetadata']['occultationBlock'];
-          reviewStatus: documentType['reviewStatus'];
-          publicationCategory: documentType['publicationCategory'];
-          route: documentRouteType;
-          source: documentType['source'];
-        };
-        totalTreatmentDuration: number | undefined;
-        lastTreatmentDate: number | undefined;
-        statistic: {
-          surAnnotationsCount: number | undefined;
-          subAnnotationsSensitiveCount: number | undefined;
-          subAnnotationsNonSensitiveCount: number | undefined;
-        };
-        userNames: string[];
-      }[];
+      out: documentRowsType<documentViewType>;
     };
 
     personalStatistics: {
       out: {
         day: number;
         total: number;
-      }[];
-    };
-
-    untreatedDocuments: {
-      out: {
-        document: {
-          _id: documentType['_id'];
-          creationDate: documentType['creationDate'];
-          decisionDate: documentType['decisionMetadata']['date'];
-          documentNumber: documentType['documentNumber'];
-          jurisdiction: documentType['decisionMetadata']['jurisdiction'];
-          occultationBlock: documentType['decisionMetadata']['occultationBlock'];
-          reviewStatus: documentType['reviewStatus'];
-          publicationCategory: documentType['publicationCategory'];
-          route: documentRouteType;
-          source: documentType['source'];
-          status: documentStatusType;
-        };
-        userNames: string[];
       }[];
     };
 
@@ -311,13 +267,6 @@ export type ApiSchema = {
       out: void;
     };
 
-    resetTreatmentLastUpdateDate: {
-      in: {
-        assignationId: string;
-      };
-      out: void;
-    };
-
     updateDocumentStatus: {
       in: {
         documentId: string;
@@ -334,26 +283,21 @@ export type ApiSchema = {
       out: void;
     };
 
-    updateTreatmentDuration: {
+    treatmentActivity: {
       in: {
         assignationId: string;
-      };
-
-      out: void;
-    };
-
-    updateTreatmentForAssignationId: {
-      in: {
-        annotationsDiff: annotationsDiffType;
-        assignationId: string;
+        /** The elapsed time since the last activity is added to the treatment duration only if the user was active */
+        isActive: boolean;
       };
       out: void;
     };
 
-    updateTreatmentForDocumentId: {
+    /** Updates the treatment of the assignation, or with a documentId (admin only) the one of the user for the document */
+    updateTreatment: {
       in: {
         annotationsDiff: annotationsDiffType;
-        documentId: string;
+        assignationId?: string;
+        documentId?: string;
       };
       out: void;
     };
